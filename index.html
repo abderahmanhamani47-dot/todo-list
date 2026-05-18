@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Todo List</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f5f0e8;
+      --surface: #fffdf8;
+      --surface-done: #e8f0e4;
+      --border: #d4cfc4;
+      --accent: #2d5a27;
+      --accent-light: #4a8c42;
+      --text: #1a1a18;
+      --text-muted: #7a7670;
+      --danger: #c0392b;
+      --shadow: 0 2px 12px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.05);
+      --radius: 14px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Mono', monospace;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 48px 20px 80px;
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(74,140,66,0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 75%, rgba(45,90,39,0.06) 0%, transparent 40%);
+    }
+
+    .page-wrapper {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 40px;
+    }
+
+    header h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2.8rem;
+      line-height: 1.1;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    header h1 em {
+      color: var(--accent);
+      font-style: italic;
+    }
+
+    header p {
+      margin-top: 8px;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* ── FORM ── */
+    .form-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 40px;
+    }
+
+    .form-card h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.1rem;
+      margin-bottom: 20px;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .form-row {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    label {
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.88rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+      resize: none;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(45,90,39,0.12);
+    }
+
+    textarea { min-height: 72px; }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .checkbox-row label {
+      text-transform: none;
+      letter-spacing: 0;
+      font-size: 0.85rem;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    input[type="checkbox"] {
+      width: 18px; height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-add {
+      margin-top: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 11px 22px;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.18s, transform 0.12s;
+      letter-spacing: 0.02em;
+    }
+
+    .btn-add:hover { background: var(--accent-light); }
+    .btn-add:active { transform: scale(0.97); }
+
+    .btn-add .icon {
+      width: 20px; height: 20px;
+      background: rgba(255,255,255,0.25);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    /* ── TASK LIST ── */
+    .list-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .list-header h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.3rem;
+      color: var(--text);
+    }
+
+    .count-badge {
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* ── TASK CARD ── */
+    .task-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      transition: background 0.25s, border-color 0.25s;
+    }
+
+    .task-card.done {
+      background: var(--surface-done);
+      border-color: #b8d4b3;
+    }
+
+    .task-checkbox {
+      margin-top: 2px;
+      width: 20px; height: 20px;
+      border: 2px solid var(--border);
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: transparent;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .task-card.done .task-checkbox {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .task-checkbox svg { display: none; }
+    .task-card.done .task-checkbox svg { display: block; }
+
+    .task-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .task-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1rem;
+      color: var(--text);
+      transition: color 0.2s;
+    }
+
+    .task-card.done .task-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .task-id {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 6px;
+      flex-shrink: 0;
+    }
+
+    .task-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .task-more {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      letter-spacing: 0.05em;
+      flex-shrink: 0;
+      cursor: default;
+      user-select: none;
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .task-card { animation: fadeIn 0.3s ease both; }
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+
+    <header>
+      <h1>Mes <em>tâches</em></h1>
+      <p>Gérez vos tâches du quotidien</p>
+    </header>
+
+    <!-- FORMULAIRE -->
+    <div class="form-card">
+      <h2>Ajouter une tâche</h2>
+      <form class="form-row" onsubmit="addTask(event)">
+        <div class="field">
+          <label for="task-title">Titre</label>
+          <input type="text" id="task-title" placeholder="Nom de la tâche…" required />
+        </div>
+        <div class="field">
+          <label for="task-desc">Description</label>
+          <textarea id="task-desc" placeholder="Décrivez la tâche…"></textarea>
+        </div>
+        <div class="field">
+          <label for="task-id">ID de la tâche</label>
+          <input type="number" id="task-id" placeholder="Ex : 6" min="0" required />
+        </div>
+        <div class="checkbox-row">
+          <input type="checkbox" id="task-done" />
+          <label for="task-done">Tâche déjà effectuée</label>
+        </div>
+        <div>
+          <button type="submit" class="btn-add">
+            <span class="icon">+</span>
+            Ajouter une tâche
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- LISTE DES TÂCHES -->
+    <div class="list-header">
+      <h2>Liste des tâches</h2>
+      <span class="count-badge" id="task-count">5 tâches</span>
+    </div>
+
+    <div class="task-list" id="task-list"></div>
+  </div>
+
+  <script>
+    const tasks = [
+      { id: 1, title: "Configurer l'environnement de dev", description: "Installer Node.js, VS Code et les extensions nécessaires.", done: true },
+      { id: 2, title: "Concevoir la maquette UI", description: "Réaliser les wireframes dans Figma pour les écrans principaux.", done: false },
+      { id: 3, title: "Rédiger les spécifications", description: "Documenter les user stories et les critères d'acceptation.", done: true },
+      { id: 4, title: "Mettre en place la base de données", description: "Créer le schéma PostgreSQL et les migrations initiales.", done: false },
+      { id: 5, title: "Écrire les tests unitaires", description: "Couvrir les fonctions utilitaires avec Jest.", done: true },
+    ];
+
+    function renderTasks() {
+      const list = document.getElementById('task-list');
+      const count = document.getElementById('task-count');
+      list.innerHTML = '';
+
+      tasks.forEach((task, i) => {
+        const card = document.createElement('div');
+        card.className = 'task-card' + (task.done ? ' done' : '');
+        card.style.animationDelay = `${i * 0.05}s`;
+
+        card.innerHTML = `
+          <div class="task-checkbox">
+            <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+              <path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="task-body">
+            <div class="task-meta">
+              <span class="task-title">${escHtml(task.title)}</span>
+              <span class="task-id">#${task.id}</span>
+            </div>
+            ${task.description ? `<p class="task-desc">${escHtml(task.description)}</p>` : ''}
+          </div>
+          <span class="task-more">···</span>
+        `;
+
+        card.style.cursor = 'pointer';
+        card.addEventListener('click', () => {
+          tasks[i].done = !tasks[i].done;
+          renderTasks();
+        });
+
+        list.appendChild(card);
+      });
+
+      const n = tasks.length;
+      count.textContent = `${n} tâche${n > 1 ? 's' : ''}`;
+    }
+
+    function addTask(e) {
+      e.preventDefault();
+      const title = document.getElementById('task-title').value.trim();
+      const description = document.getElementById('task-desc').value.trim();
+      const id = parseInt(document.getElementById('task-id').value, 10);
+      const done = document.getElementById('task-done').checked;
+
+      if (!title) return;
+
+      tasks.push({ id, title, description, done });
+      renderTasks();
+
+      // Reset
+      document.getElementById('task-title').value = '';
+      document.getElementById('task-desc').value = '';
+      document.getElementById('task-id').value = '';
+      document.getElementById('task-done').checked = false;
+    }
+
+    function escHtml(str) {
+      return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    renderTasks();
+  </script>
+</body>
+</html>
